@@ -11,7 +11,9 @@ A free, single-file tool for running a doubles round-robin at a tennis or padel 
 - Spreads rest evenly when there are more players than court places
 - Enter each match's points; every player on a team gets that team's points added to their total
 - Live standings, with the top 6 highlighted and labelled 1st to 6th (tied players share a position)
-- Save results on your own device, or Reset to clear the scores
+- Saves results on your own device automatically after a minute of inactivity, or press Save results; Reset scores clears them
+- Quick name entry on phones: tap a default name to type over it, Enter jumps to the next, Clear names empties the list
+- An (i) on each button and stat box explains what it means
 - Built-in "How to use this tool" section explaining every box on the screen
 
 ## Use it
@@ -26,6 +28,12 @@ Either:
 - Download `index.html` from this repository.
 
 Your copy is completely independent. Nothing you do with it affects this version or anyone else's.
+
+### Updates
+
+A saved or emailed copy works offline. Whenever it is opened with an internet connection, it checks the live version above for a newer release, keeps it on that device, and uses it from then on, even offline. Saved results are kept. (Copies saved before December 2026 don't have this feature; download a fresh copy once to get it.)
+
+Maintainers: increase `DTO_VERSION` near the top of `index.html` (format `YYYYMMDDnn`) whenever you publish a change, or saved copies won't pick it up.
 
 ## Privacy
 

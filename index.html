@@ -1,9 +1,84 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Doubles Tournament Organiser</title>
+<script>
+/* ===== Self-update for copies that were downloaded or sent as a file =====
+   IMPORTANT: increase DTO_VERSION every time you publish a new version
+   (format YYYYMMDDnn, e.g. 2026120402 for a second release on 4 Dec 2026).
+   Copies people have saved will pick up the new version next time they
+   open the file while online, and keep working offline in between. */
+var DTO_VERSION = 2026120401;
+var DTO_LIVE_URL = 'https://timcoker100-prog.github.io/doubles-tournament-organiser/';
+var DTO_CACHE_KEY = 'dto_latest_version_html';
+window.__DTO_SWAPPING = false;
+
+(function () {
+  // The live site is always up to date, so it doesn't need this
+  if (location.href.indexOf(DTO_LIVE_URL) === 0) return;
+
+  function versionOf(html) {
+    var m = /var DTO_VERSION = (\d+);/.exec(html || '');
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  function looksValid(html) {
+    return typeof html === 'string' && html.length > 10000 &&
+      html.indexOf('Doubles Tournament Organiser') !== -1 && html.indexOf('</html>') !== -1;
+  }
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(DTO_CACHE_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function swapTo(html) {
+    if (typeof window.__dtoBeforeSwap === 'function') { try { window.__dtoBeforeSwap(); } catch (e) {} }
+    window.__DTO_SWAPPING = false;
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  // 1. A newer version was downloaded earlier: use it straight away (works offline)
+  var cached = readCache();
+  if (cached && cached.version > DTO_VERSION && looksValid(cached.html)) {
+    window.__DTO_SWAPPING = true; // stops this older copy from starting up
+    document.write('<style>body{visibility:hidden}</style>');
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(function () { swapTo(cached.html); }, 0);
+    });
+    return;
+  }
+
+  // 2. Online: quietly check for a newer version and keep it for next time
+  function showUpdateBar(html) {
+    var bar = document.createElement('div');
+    bar.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:12px;z-index:2000;max-width:520px;margin:0 auto;' +
+      'background:#16231F;color:#FAFAF7;border-radius:10px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);' +
+      'font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap');
+    bar.innerHTML = '<span style="flex:1;min-width:180px">A newer version of this tool has been downloaded. Your results are kept.</span>' +
+      '<button type="button" style="background:#D7E24B;color:#16291F;border:none;font-weight:700;padding:9px 14px;border-radius:6px;cursor:pointer">Use it now</button>' +
+      '<button type="button" aria-label="Later" style="background:transparent;color:#C7D6CC;border:none;padding:9px 6px;cursor:pointer">Later</button>';
+    var btns = bar.querySelectorAll('button');
+    btns[0].addEventListener('click', function () { swapTo(html); });
+    btns[1].addEventListener('click', function () { bar.remove(); });
+    document.body.appendChild(bar);
+  }
+
+  function checkForUpdate() {
+    if (!window.fetch || navigator.onLine === false) return;
+    fetch(DTO_LIVE_URL + 'index.html', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (html) {
+        if (!looksValid(html)) return;
+        var v = versionOf(html);
+        if (v <= DTO_VERSION) return;
+        try { localStorage.setItem(DTO_CACHE_KEY, JSON.stringify({ version: v, html: html })); } catch (e) {}
+        showUpdateBar(html);
+      })
+      .catch(function () { /* offline or blocked: carry on with this copy */ });
+  }
+  window.addEventListener('load', function () { setTimeout(checkForUpdate, 1500); });
+})();
+</script>
 <style>
   :root {
     --ink: #16231F;
@@ -29,7 +104,34 @@
     color: var(--bg);
     padding: 28px 20px 32px;
   }
-  .header .inner { max-width: 900px; margin: 0 auto; }
+  .header .inner { max-width: 900px; margin: 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .header .title-block { flex: 1; min-width: 220px; }
+  .header .btn-reset-top {
+    background: transparent;
+    color: #F3D9D1;
+    border: 2px solid #F3D9D1;
+    font-size: 13px;
+    padding: 8px 14px;
+    align-self: center;
+  }
+  .header .btn-reset-top:active { background: rgba(255,255,255,0.1); }
+  .btn-clear-names {
+    margin-left: auto;
+    background: white;
+    color: var(--clay);
+    border: 1.5px solid var(--clay);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-clear-names:active { background: #FBEEEB; }
+  .names-count { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .names-count.full { color: var(--clay); font-weight: 600; }
   .bar { width: 56px; height: 4px; background: var(--accent); margin-bottom: 14px; }
   h1 { font-size: 28px; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
   .sub { margin-top: 8px; color: #C7D6CC; font-size: 14px; max-width: 520px; line-height: 1.5; }
@@ -338,6 +440,48 @@
     padding: 2px 8px;
     border-radius: 10px;
   }
+  /* ---- Info (i) icons and pop-up ---- */
+  .info-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font: italic 700 11px Georgia, "Times New Roman", serif;
+    line-height: 1;
+    margin-left: 8px;
+    cursor: pointer;
+    opacity: 0.75;
+    vertical-align: middle;
+    flex-shrink: 0;
+    user-select: none;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .info-btn:hover, .info-btn:focus { opacity: 1; outline: none; }
+  .info-btn:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+  .stat .label { display: flex; align-items: center; justify-content: space-between; }
+  .stat .label .info-btn { color: var(--muted); }
+  #infoPop {
+    position: absolute;
+    z-index: 1000;
+    max-width: 280px;
+    background: var(--ink);
+    color: #F5F3EC;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-transform: none;
+    letter-spacing: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    display: none;
+  }
+  #infoPop.show { display: block; }
+  #infoPop strong { display: block; color: var(--accent); margin-bottom: 3px; }
 </style>
 </head>
 <body>
@@ -353,8 +497,8 @@
     <div class="help-content">
       <h3>Setting up</h3>
       <ol>
-        <li>Choose the <strong>number of players</strong>, <strong>rounds</strong> and <strong>courts</strong> (1 to 6) using the + and &minus; buttons, or type a number directly.</li>
-        <li>Type your players' names into the <strong>Player names</strong> box, one name per line. The schedule rebuilds as you type.</li>
+        <li>Choose the <strong>number of players</strong>, <strong>rounds</strong> and <strong>courts</strong> (1 to 6) using the + and − buttons, or type a number directly.</li>
+        <li>Type your players' names into the <strong>Player names</strong> box, one name per line. The box holds exactly as many names as the number of players — increase the number first if you need more. Tap a default name such as "Player 3" and it is selected, so you can type straight over it; press Enter (or Return) to jump to the next name. <strong>Clear names</strong> empties the box in one go. Any line left blank shows as "Player N".</li>
         <li>Not happy with the pairings? Press <strong>Reshuffle</strong> for a fresh arrangement.</li>
       </ol>
 
@@ -367,12 +511,12 @@
 
       <h3>What the boxes mean</h3>
       <ul>
-        <li><strong>Repeat partnerships</strong> &ndash; how many times two players ended up on the same team more than once. Each extra time counts as 1. Zero means everyone had a different partner every time.</li>
-        <li><strong>Repeat opponent pairs</strong> &ndash; how many times two individual players faced each other across the net after the first time, whoever their partners were. If two players are on opposite sides in three different rounds, that adds 2. With many rounds and few players this can't be zero. For example, 12 players over 12 rounds on 2 courts has a minimum of 30, so a figure close to that is as good as it gets.</li>
-        <li><strong>Rest-count spread</strong> &ndash; the gap between the player who has rested most and the player who has rested least. Zero means everyone rests the same number of rounds. 1 is the best possible when rest can't be split exactly evenly.</li>
-        <li><strong>Courts used per round</strong> &ndash; how many courts are in use each round. It is lower than the number you chose if there aren't enough players to fill every court (4 players per court).</li>
-        <li><strong>Repeat pair matchups</strong> &ndash; lists any two-person team that played the same two-person opposing team more than once, with the number of times (for example &times;2). If nothing is listed, no team has met the same opposing team twice.</li>
-        <li><strong>Times each player faced the same opposing pair again</strong> &ndash; for each player, how many times they played against the same two opponents as a pair more than once, even if their own partner was different. If nothing is listed, nobody has faced the same opposing pair twice.</li>
+        <li><strong>Repeat partnerships</strong> – how many times two players ended up on the same team more than once. Each extra time counts as 1. Zero means everyone had a different partner every time.</li>
+        <li><strong>Repeat opponent pairs</strong> – how many times two individual players faced each other across the net after the first time, whoever their partners were. If two players are on opposite sides in three different rounds, that adds 2. With many rounds and few players this can't be zero. For example, 12 players over 12 rounds on 2 courts has a minimum of 30, so a figure close to that is as good as it gets.</li>
+        <li><strong>Rest-count spread</strong> – the gap between the player who has rested most and the player who has rested least. Zero means everyone rests the same number of rounds. 1 is the best possible when rest can't be split exactly evenly.</li>
+        <li><strong>Courts used per round</strong> – how many courts are in use each round. It is lower than the number you chose if there aren't enough players to fill every court (4 players per court).</li>
+        <li><strong>Repeat pair matchups</strong> – lists any two-person team that played the same two-person opposing team more than once, with the number of times (for example ×2). If nothing is listed, no team has met the same opposing team twice.</li>
+        <li><strong>Times each player faced the same opposing pair again</strong> – for each player, how many times they played against the same two opponents as a pair more than once, even if their own partner was different. If nothing is listed, nobody has faced the same opposing pair twice.</li>
       </ul>
 
       <h3>Scoring</h3>
@@ -385,13 +529,16 @@
       <h3>Saving and resetting</h3>
       <ul>
         <li><strong>Save results</strong> stores your schedule, names and scores on this device, so they are still here if you close the page and come back. Nothing is sent anywhere, so other people cannot see your tournament.</li>
-        <li><strong>Reset</strong> clears all scores but keeps the same pairings.</li>
-        <li>Changing the number of players, rounds, courts or names, or pressing Reshuffle, creates a new schedule and clears any scores. Set these up before the tournament starts.</li>
+        <li>Changes are also <strong>saved automatically</strong> after 1 minute without any activity, and when you leave or close the page.</li>
+        <li><strong>Reset scores</strong> (in the green band at the top) clears all scores but keeps the same pairings. It asks you to confirm first.</li>
+        <li>Changing the number of players, rounds or courts, or pressing Reshuffle, creates a new schedule and clears any scores. Set these up before the tournament starts.</li>
+        <li>Editing names just relabels the schedule: the pairings and any scores stay as they are, so you can fix a spelling mid-tournament.</li>
       </ul>
 
       <h3>Sharing this tool</h3>
       <ul>
         <li>Press <strong>Save a copy to share</strong> to download a blank copy as a single file. Send it to anyone and they can open it in any web browser, on a phone or computer, with no install or sign-up. Each person's tournament stays separate.</li>
+        <li>A saved copy works offline. Whenever it is opened with an internet connection, it quietly checks for a newer version of the tool and keeps it on the device; the newer version is then used every time after that, even offline. Saved results are kept.</li>
       </ul>
     </div>
   </details>
@@ -399,9 +546,12 @@
 
 <div class="header">
   <div class="inner">
-    <div class="bar"></div>
-    <h1>Doubles Tournament Organiser</h1>
-    <div class="sub">Fair pairings across your available courts — every round tries to give people a new partner and new opponents, and spreads rest evenly when not everyone can play.</div>
+    <div class="title-block">
+      <div class="bar"></div>
+      <h1>Doubles Tournament Organiser</h1>
+      <div class="sub">Fair pairings across your available courts — every round tries to give people a new partner and new opponents, and spreads rest evenly when not everyone can play.</div>
+    </div>
+    <button id="resetAll" class="btn-reset-top">Reset scores<span class="info-btn" data-info="reset" role="button" tabindex="0" aria-label="What does Reset scores do?">i</span></button>
   </div>
 </div>
 
@@ -412,7 +562,7 @@
         <label>Number of players <span class="editable-tag">editable</span></label>
         <div class="stepper">
           <button type="button" class="step-btn" data-target="playerCount" data-delta="-1" aria-label="Decrease players">−</button>
-          <input type="number" id="playerCount" min="0" value="12" />
+          <input type="number" id="playerCount" min="0" value="12">
           <button type="button" class="step-btn" data-target="playerCount" data-delta="1" aria-label="Increase players">+</button>
         </div>
       </div>
@@ -420,7 +570,7 @@
         <label>Rounds <span class="editable-tag">editable</span></label>
         <div class="stepper">
           <button type="button" class="step-btn" data-target="rounds" data-delta="-1" aria-label="Decrease rounds">−</button>
-          <input type="number" id="rounds" min="1" max="30" value="12" />
+          <input type="number" id="rounds" min="1" max="30" value="12">
           <button type="button" class="step-btn" data-target="rounds" data-delta="1" aria-label="Increase rounds">+</button>
         </div>
       </div>
@@ -428,23 +578,23 @@
         <label>Courts <span class="editable-tag">editable</span></label>
         <div class="stepper">
           <button type="button" class="step-btn" data-target="courts" data-delta="-1" aria-label="Decrease courts">−</button>
-          <input type="number" id="courts" min="1" max="6" value="2" />
+          <input type="number" id="courts" min="1" max="6" value="2">
           <button type="button" class="step-btn" data-target="courts" data-delta="1" aria-label="Increase courts">+</button>
         </div>
       </div>
       <div class="field" style="align-self:flex-end;">
         <div class="btn-row">
-          <button id="reshuffle">Reshuffle</button>
-          <button id="saveResults" class="btn-secondary">Save results</button>
-          <button id="resetAll" class="btn-danger">Reset</button>
+          <button id="reshuffle">Reshuffle<span class="info-btn" data-info="reshuffle" role="button" tabindex="0" aria-label="What does Reshuffle do?">i</span></button>
+          <button id="saveResults" class="btn-secondary">Save results<span class="info-btn" data-info="save" role="button" tabindex="0" aria-label="What does Save results do?">i</span></button>
         </div>
       </div>
     </div>
     <div id="saveStatus" class="save-status"></div>
     <div class="field">
-      <label>Player names (one per line — edit freely)</label>
+      <label>Player names (one per line — edit freely) <button type="button" id="clearNames" class="btn-clear-names">Clear names</button></label>
       <textarea id="names" rows="6"></textarea>
-      <div class="hint">Courts can be set from 1 to 6 above.</div>
+      <div id="namesCount" class="names-count"></div>
+      <div class="hint">To add more names, increase the number of players first. Courts can be set from 1 to 6 above.</div>
     </div>
   </div>
 </div>
@@ -454,6 +604,8 @@
 </div>
 
 <script>
+(function () {
+if (window.__DTO_SWAPPING) return; // a newer saved version is taking over
 const ORIGINAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 function pKey(a, b) { return a < b ? a + "," + b : b + "," + a; }
 
@@ -557,9 +709,17 @@ let currentResult = null;
 let currentNames = [];
 let matchResults = {}; // key: `${roundIndex}-${courtIndex}` -> "1" | "2" | ""
 
+// One name per player. A blank line keeps its place and shows as "Player N".
+function getNames() {
+  const lines = document.getElementById('names').value.split('\n');
+  const count = getPlayerCount();
+  const names = [];
+  for (let i = 0; i < count; i++) names.push((lines[i] || '').trim() || defaultName(i));
+  return names;
+}
+
 function generateAndRenderNew() {
-  const namesRaw = document.getElementById('names').value;
-  const names = namesRaw.split('\n').map(s => s.trim()).filter(Boolean);
+  const names = getNames();
   const n = names.length;
   const rounds = Math.max(1, parseInt(document.getElementById('rounds').value, 10) || 1);
   const courtsAvailable = Math.min(6, Math.max(1, parseInt(document.getElementById('courts').value, 10) || 1));
@@ -567,15 +727,16 @@ function generateAndRenderNew() {
   const output = document.getElementById('output');
 
   if (n < 4) {
-    output.innerHTML = '<div class="empty">Add at least 4 names to build a schedule.</div>';
+    output.innerHTML = '<div class="empty">Set at least 4 players to build a schedule.</div>';
     currentResult = null;
     return;
   }
 
   const result = generateSchedule(n, rounds, courtsAvailable);
   matchResults = {}; // new schedule -> old results no longer apply
-  localStorage.removeItem(STORAGE_KEY);
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   renderScheduleUI(result, names);
+  markDirty();
 }
 
 function renderScheduleUI(result, names) {
@@ -585,10 +746,10 @@ function renderScheduleUI(result, names) {
   const output = document.getElementById('output');
 
   let html = '<div class="stats">';
-  html += statHtml('Repeat partnerships', result.partnerRepeats, result.partnerRepeats === 0);
-  html += statHtml('Repeat opponent pairs', result.oppRepeats, result.oppRepeats === 0);
-  html += statHtml('Rest-count spread', result.sitSpread, result.sitSpread <= 1);
-  html += statHtml('Courts used per round', result.courtsUsed, true);
+  html += statHtml('Repeat partnerships', result.partnerRepeats, result.partnerRepeats === 0, 'partners');
+  html += statHtml('Repeat opponent pairs', result.oppRepeats, result.oppRepeats === 0, 'opponents');
+  html += statHtml('Rest-count spread', result.sitSpread, result.sitSpread <= 1, 'rest');
+  html += statHtml('Courts used per round', result.courtsUsed, true, 'courts');
   html += '</div>';
 
   const repeatMatchups = computeRepeatMatchups(result.scheduleRounds);
@@ -774,9 +935,74 @@ function computePlayerPairRepeats(scheduleRounds, n) {
   });
 }
 
-function statHtml(label, value, good) {
-  return '<div class="stat"><div class="label">' + label + '</div><div class="value ' + (good ? '' : 'bad') + '">' + value + '</div></div>';
+function statHtml(label, value, good, infoKey) {
+  const info = infoKey ? '<span class="info-btn" data-info="' + infoKey + '" role="button" tabindex="0" aria-label="What does ' + label + ' mean?">i</span>' : '';
+  return '<div class="stat"><div class="label"><span>' + label + '</span>' + info + '</div><div class="value ' + (good ? '' : 'bad') + '">' + value + '</div></div>';
 }
+
+// ---- Info pop-ups ----
+const INFO_TEXT = {
+  reshuffle: ['Reshuffle', 'Builds a fresh set of pairings for the same players, rounds and courts. Any scores already entered are cleared, so use it before play starts.'],
+  save: ['Save results', 'Stores the schedule, names and scores on this device so they are still here when you come back. It also saves automatically after 1 minute with no activity. Nothing is sent anywhere.'],
+  reset: ['Reset scores', 'Clears every score but keeps the same pairings. You will be asked to confirm first, and it cannot be undone.'],
+  partners: ['Repeat partnerships', 'How many times two players end up on the same team more than once. Each extra time counts as 1. Zero means everyone has a different partner every round.'],
+  opponents: ['Repeat opponent pairs', 'How many times two players face each other across the net after the first time, whoever their partners are. With many rounds and few players this cannot be zero — 12 players over 12 rounds on 2 courts has a minimum of 30.'],
+  rest: ['Rest-count spread', 'The gap between the player who rests most and the player who rests least. Zero means everyone rests the same number of rounds; 1 is the best possible when rest cannot be split exactly evenly.'],
+  courts: ['Courts used per round', 'How many courts are in use each round. It is lower than the number you chose if there are not enough players to fill every court (4 players per court).']
+};
+
+const infoPop = document.createElement('div');
+infoPop.id = 'infoPop';
+infoPop.setAttribute('role', 'tooltip');
+document.body.appendChild(infoPop);
+let infoOpenFor = null;
+
+function hideInfo() {
+  infoPop.classList.remove('show');
+  infoOpenFor = null;
+}
+
+function showInfo(btn) {
+  const entry = INFO_TEXT[btn.getAttribute('data-info')];
+  if (!entry) return;
+  if (infoOpenFor === btn) { hideInfo(); return; } // tap again to close
+  infoPop.innerHTML = '<strong>' + entry[0] + '</strong>' + entry[1];
+  infoPop.classList.add('show');
+  infoOpenFor = btn;
+
+  // Position below the icon, kept inside the screen
+  const r = btn.getBoundingClientRect();
+  const popW = infoPop.offsetWidth;
+  const popH = infoPop.offsetHeight;
+  let left = r.left + window.scrollX + r.width / 2 - popW / 2;
+  left = Math.max(window.scrollX + 8, Math.min(left, window.scrollX + document.documentElement.clientWidth - popW - 8));
+  let top = r.bottom + window.scrollY + 8;
+  if (r.bottom + popH + 16 > window.innerHeight && r.top > popH + 16) top = r.top + window.scrollY - popH - 8;
+  infoPop.style.left = left + 'px';
+  infoPop.style.top = top + 'px';
+}
+
+// Capture phase so the (i) never triggers the button it sits in
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest && e.target.closest('.info-btn');
+  if (btn) {
+    e.preventDefault();
+    e.stopPropagation();
+    showInfo(btn);
+    return;
+  }
+  if (!infoPop.contains(e.target)) hideInfo();
+}, true);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { hideInfo(); return; }
+  const btn = e.target.closest && e.target.closest('.info-btn');
+  if (btn && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    e.stopPropagation();
+    showInfo(btn);
+  }
+}, true);
+window.addEventListener('resize', hideInfo);
 
 function defaultName(i) {
   return 'Player ' + (i + 1);
@@ -787,19 +1013,128 @@ function initNames() {
   const arr = [];
   for (let i = 0; i < count; i++) arr.push(defaultName(i));
   document.getElementById('names').value = arr.join('\n');
+  updateNamesCount();
+}
+
+function getPlayerCount() {
+  return Math.max(0, parseInt(document.getElementById('playerCount').value, 10) || 0);
+}
+
+// Show "X of N names" under the box
+function updateNamesCount(trimmed) {
+  const el = document.getElementById('namesCount');
+  if (!el) return;
+  const count = getPlayerCount();
+  const filled = document.getElementById('names').value.split('\n').map(s => s.trim()).filter(Boolean).length;
+  let msg = filled + ' of ' + count + ' name' + (count === 1 ? '' : 's') + ' entered';
+  if (trimmed) msg += ' — extra names were removed. Increase the number of players to add more.';
+  else if (filled >= count && count > 0) msg += ' — box is full.';
+  el.textContent = msg;
+  el.classList.toggle('full', !!trimmed || (filled >= count && count > 0));
+}
+
+// Keep the names box to no more lines than the number of players
+function enforceNameLimit() {
+  const ta = document.getElementById('names');
+  const count = getPlayerCount();
+  const lines = ta.value.split('\n');
+  if (lines.length <= count) return false;
+
+  // Drop blank lines first, so pressing Enter between names doesn't push a name out
+  let kept = lines;
+  if (kept.filter(s => s.trim()).length <= count) {
+    kept = [];
+    let blanksAllowed = count - lines.filter(s => s.trim()).length;
+    lines.forEach((s) => {
+      if (s.trim()) kept.push(s);
+      else if (blanksAllowed > 0) { kept.push(s); blanksAllowed--; }
+    });
+  }
+  const tooMany = kept.filter(s => s.trim()).length > count;
+  kept = kept.slice(0, count);
+
+  const caret = ta.selectionStart;
+  ta.value = kept.join('\n');
+  const pos = Math.min(caret, ta.value.length);
+  try { ta.setSelectionRange(pos, pos); } catch (e) {}
+  return tooMany;
 }
 
 document.getElementById('playerCount').addEventListener('input', () => {
-  const count = Math.max(0, parseInt(document.getElementById('playerCount').value, 10) || 0);
-  const current = document.getElementById('names').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const count = getPlayerCount();
+  const current = document.getElementById('names').value.split('\n').map(s => s.trim());
   const next = [];
   for (let i = 0; i < count; i++) next.push(current[i] || defaultName(i));
   document.getElementById('names').value = next.join('\n');
+  updateNamesCount();
   generateAndRenderNew();
 });
 document.getElementById('rounds').addEventListener('input', generateAndRenderNew);
 document.getElementById('courts').addEventListener('input', generateAndRenderNew);
-document.getElementById('names').addEventListener('input', generateAndRenderNew);
+
+// ---- Fast, phone-friendly name editing ----
+const namesBox = document.getElementById('names');
+const DEFAULT_NAME_RE = /^Player \d+$/;
+
+// Start/end character positions of the line the caret is on
+function lineBounds(text, pos) {
+  const start = text.lastIndexOf('\n', pos - 1) + 1;
+  let end = text.indexOf('\n', pos);
+  if (end === -1) end = text.length;
+  return [start, end];
+}
+
+// If the line holds a default "Player N", select it so typing replaces it
+function selectLineIfDefault() {
+  const ta = namesBox;
+  if (ta.selectionStart !== ta.selectionEnd) return;
+  const [s, e] = lineBounds(ta.value, ta.selectionStart);
+  if (DEFAULT_NAME_RE.test(ta.value.slice(s, e).trim())) ta.setSelectionRange(s, e);
+}
+// Short delay lets the phone place its own cursor first
+namesBox.addEventListener('click', () => setTimeout(selectLineIfDefault, 0));
+namesBox.addEventListener('focus', () => setTimeout(selectLineIfDefault, 0));
+
+namesBox.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const ta = e.target;
+  if (ta.value.split('\n').length < getPlayerCount()) return; // room for a new line
+  // Box is full: Enter jumps to the next name instead of adding a line
+  e.preventDefault();
+  const [, end] = lineBounds(ta.value, ta.selectionEnd);
+  if (end >= ta.value.length) return; // already on the last name
+  const [ns, ne] = lineBounds(ta.value, end + 1);
+  if (DEFAULT_NAME_RE.test(ta.value.slice(ns, ne).trim())) ta.setSelectionRange(ns, ne);
+  else ta.setSelectionRange(ne, ne);
+});
+
+// Typing a name only relabels the schedule — no rebuild, scores kept
+let relabelTimer = null;
+function relabelSchedule() {
+  if (!currentResult) { generateAndRenderNew(); return; }
+  const names = getNames();
+  if (names.join('\n') === currentNames.join('\n')) return;
+  const scrollY = window.scrollY;
+  renderScheduleUI(currentResult, names);
+  window.scrollTo(0, scrollY);
+  markDirty();
+}
+namesBox.addEventListener('input', () => {
+  const trimmed = enforceNameLimit();
+  updateNamesCount(trimmed);
+  clearTimeout(relabelTimer);
+  relabelTimer = setTimeout(relabelSchedule, 300);
+});
+namesBox.addEventListener('blur', () => { clearTimeout(relabelTimer); relabelSchedule(); });
+
+document.getElementById('clearNames').addEventListener('click', () => {
+  const count = getPlayerCount();
+  namesBox.value = new Array(count).fill('').join('\n');
+  updateNamesCount();
+  relabelSchedule();
+  namesBox.focus();
+  namesBox.setSelectionRange(0, 0);
+});
 document.getElementById('reshuffle').addEventListener('click', generateAndRenderNew);
 
 document.querySelectorAll('.step-btn').forEach((btn) => {
@@ -825,6 +1160,37 @@ document.getElementById('output').addEventListener('input', (e) => {
   if (!matchResults[key]) matchResults[key] = {};
   matchResults[key][team] = e.target.value;
   renderStandings();
+  markDirty();
+});
+
+// ---- Autosave: save after 1 minute with no activity ----
+const AUTOSAVE_DELAY_MS = 60 * 1000;
+let isDirty = false;
+let autosaveTimer = null;
+
+function scheduleAutosave() {
+  clearTimeout(autosaveTimer);
+  if (!isDirty) return;
+  autosaveTimer = setTimeout(() => {
+    if (isDirty) saveState(true);
+  }, AUTOSAVE_DELAY_MS);
+}
+
+function markDirty() {
+  isDirty = true;
+  scheduleAutosave();
+}
+
+// Any activity on the page restarts the 1-minute countdown
+['input', 'keydown', 'pointerdown', 'wheel', 'touchstart'].forEach((evt) => {
+  document.addEventListener(evt, scheduleAutosave, { passive: true });
+});
+
+// Also save straight away if the page is closed or hidden (e.g. phone locked)
+function saveIfDirty() { if (isDirty) saveState(true); }
+window.addEventListener('pagehide', saveIfDirty);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveIfDirty();
 });
 
 function showStatus(msg) {
@@ -835,7 +1201,7 @@ function showStatus(msg) {
   showStatus._t = setTimeout(() => { el.textContent = ''; }, 3000);
 }
 
-function saveState() {
+function saveState(isAuto) {
   if (!currentResult) return;
   const rounds = document.getElementById('rounds').value;
   const payload = {
@@ -851,7 +1217,14 @@ function saveState() {
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    showStatus('Results saved on this device.');
+    isDirty = false;
+    clearTimeout(autosaveTimer);
+    if (isAuto === true) {
+      const t = new Date();
+      showStatus('Autosaved at ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + '.');
+    } else {
+      showStatus('Results saved on this device.');
+    }
   } catch (e) {
     showStatus('Could not save — storage may be unavailable.');
   }
@@ -867,7 +1240,7 @@ function loadState() {
   }
 }
 
-document.getElementById('saveResults').addEventListener('click', saveState);
+document.getElementById('saveResults').addEventListener('click', () => saveState(false));
 
 document.getElementById('downloadTool').addEventListener('click', () => {
   const blob = new Blob([ORIGINAL_HTML], { type: 'text/html' });
@@ -882,12 +1255,14 @@ document.getElementById('downloadTool').addEventListener('click', () => {
 });
 
 document.getElementById('resetAll').addEventListener('click', () => {
+  if (!confirm('Clear all scores? The pairings will stay the same. This cannot be undone.')) return;
   matchResults = {};
-  localStorage.removeItem(STORAGE_KEY);
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   if (currentResult) {
     renderScheduleUI(currentResult, currentNames);
+    markDirty();
   }
-  showStatus('Results cleared.');
+  showStatus('Scores cleared.');
 });
 
 const saved = loadState();
@@ -906,11 +1281,14 @@ if (saved && saved.names && saved.schedule) {
     sitSpread: saved.sitSpread || 0
   };
   renderScheduleUI(restoredResult, saved.names);
+  updateNamesCount();
   showStatus('Loaded your saved results.');
 } else {
   initNames();
   generateAndRenderNew();
 }
-</script>
-</body>
-</html>
+
+// Called by the updater just before switching to a newer version
+window.__dtoBeforeSwap = function () { if (isDirty) saveState(true); };
+})();
+</script></body></html>
