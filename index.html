@@ -9,7 +9,7 @@
    (format YYYYMMDDnn, e.g. 2026120402 for a second release on 4 Dec 2026).
    Copies people have saved will pick up the new version next time they
    open the file while online, and keep working offline in between. */
-var DTO_VERSION = 2026120601;
+var DTO_VERSION = 2026120602;
 var DTO_LIVE_URL = 'https://tournament.naptonpadel.org/';
 var DTO_CACHE_KEY = 'dto_latest_version_html';
 window.__DTO_SWAPPING = false;
@@ -484,6 +484,23 @@ window.__DTO_SWAPPING = false;
   }
   #infoPop.show { display: block; }
   #infoPop strong { display: block; color: var(--accent); margin-bottom: 3px; }
+
+  /* ---- Christmas theme (switched on by date, see script at the end) ---- */
+  .header { position: relative; overflow: hidden; }
+  .header .inner { position: relative; z-index: 1; }
+  .controls { position: relative; z-index: 2; }
+  #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }
+  .xmas-greeting { display: none; }
+  body.xmas #snow { display: block; }
+  body.xmas .header { background: linear-gradient(180deg, #17402C 0%, #1F3A2E 100%); border-bottom: 5px solid #B3262E; }
+  body.xmas .header .bar { width: 120px; height: 6px; background: repeating-linear-gradient(135deg, #C8343C 0 10px, #FFFFFF 10px 20px); border-radius: 3px; }
+  body.xmas .xmas-greeting { display: inline-block; margin-top: 12px; background: #B3262E; color: #FFF6E0; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 16px; box-shadow: 0 0 0 2px #E8C15A inset; }
+  body.xmas h1 .xmas-tree { display: inline; }
+  .xmas-tree { display: none; margin-left: 6px; }
+  body.xmas .header .btn-reset-top { border-color: #E8C15A; color: #FFF1C9; }
+  body.xmas .stat .value { color: #1F6B3E; }
+  body.xmas thead tr, body.xmas .standings-wrap th { background: #17402C; }
+  body.xmas .position-badge.rank-1::before { content: "\2605 "; }
 </style>
 </head>
 <body>
@@ -497,7 +514,7 @@ window.__DTO_SWAPPING = false;
   <details>
     <summary>How to use this tool</summary>
     <div class="help-content">
-      <p class="video-link"><a href="https://youtu.be/ns-PC1H3xkU" target="_blank" rel="noopener">&#9654; Watch the 2-minute how-to video</a> (opens YouTube)</p>
+      <p class="video-link"><a href="https://youtu.be/MBIdsvKdmZs" target="_blank" rel="noopener">&#9654; Watch the 2-minute how-to video</a> (opens YouTube)</p>
       <h3>Setting up</h3>
       <ol>
         <li>Choose the <strong>number of players</strong>, <strong>rounds</strong> and <strong>courts</strong> (1 to 6) using the + and − buttons, or type a number directly.</li>
@@ -548,11 +565,13 @@ window.__DTO_SWAPPING = false;
 </div>
 
 <div class="header">
+  <canvas id="snow" aria-hidden="true"></canvas>
   <div class="inner">
     <div class="title-block">
       <div class="bar"></div>
-      <h1>Doubles Tournament Organiser</h1>
+      <h1>Doubles Tournament Organiser<span class="xmas-tree" aria-hidden="true">&#127876;</span></h1>
       <div class="sub">Fair pairings across your available courts — every round tries to give people a new partner and new opponents, and spreads rest evenly when not everyone can play.</div>
+      <div class="xmas-greeting">&#10052; Season&rsquo;s greetings from Napton Tennis Club</div>
     </div>
     <button id="resetAll" class="btn-reset-top">Reset scores<span class="info-btn" data-info="reset" role="button" tabindex="0" aria-label="What does Reset scores do?">i</span></button>
   </div>
@@ -1293,5 +1312,48 @@ if (saved && saved.names && saved.schedule) {
 
 // Called by the updater just before switching to a newer version
 window.__dtoBeforeSwap = function () { if (isDirty) saveState(true); };
+
+// ---- Christmas theme: on from 6 Dec 2026 until the end of 12 Dec 2026 (add ?xmas=1 to preview) ----
+(function () {
+  const now = new Date();
+  const start = new Date(2026, 11, 6);   // months count from 0, so 11 = December
+  const end = new Date(2026, 11, 13);    // switches off at midnight starting 13 Dec
+  const forced = /[?&]xmas=1/.test(location.search);
+  if (!forced && !(now >= start && now < end)) return;
+  document.body.classList.add('xmas');
+
+  const canvas = document.getElementById('snow');
+  const header = document.querySelector('.header');
+  if (!canvas || !header) return;
+  const ctx = canvas.getContext('2d');
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w = 0, h = 0, flakes = [];
+  function size() {
+    const dpr = window.devicePixelRatio || 1;
+    w = header.clientWidth; h = header.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round(Math.min(70, w / 12));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.4,
+      s: 0.3 + Math.random() * 0.7, d: Math.random() * Math.PI * 2
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); }
+  }
+  function step() {
+    for (const f of flakes) {
+      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.35;
+      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+    }
+    draw();
+    requestAnimationFrame(step);
+  }
+  size(); window.addEventListener('resize', size);
+  if (still) draw(); else requestAnimationFrame(step);
+})();
 })();
 </script></body></html>
