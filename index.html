@@ -9,7 +9,7 @@
    (format YYYYMMDDnn, e.g. 2026120402 for a second release on 4 Dec 2026).
    Copies people have saved will pick up the new version next time they
    open the file while online, and keep working offline in between. */
-var DTO_VERSION = 2026120605;
+var DTO_VERSION = 2026120606;
 var DTO_LIVE_URL = 'https://tournament.naptonpadel.org/';
 var DTO_CACHE_KEY = 'dto_latest_version_html';
 window.__DTO_SWAPPING = false;
@@ -494,6 +494,11 @@ window.__DTO_SWAPPING = false;
   body.xmas #snow { display: block; }
   #snowPage { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }
   body.xmas #snowPage { display: block; }
+  body.xmas { background: #1F3A2E; }
+  body.xmas .top-actions-hint, body.xmas .note { color: #C7D6CC; }
+  body.xmas .top-actions-hint strong { color: #FFFFFF; }
+  body.xmas .standings-title { color: #FFFFFF; }
+  body.xmas .controls .card { box-shadow: 0 0 0 3px #B3262E, 0 6px 18px rgba(0,0,0,.25); }
   .top-actions, .help-box, .header, .controls, .body { position: relative; z-index: 1; }
   .controls { z-index: 2; }
   @media print { #snowPage { display: none !important; } }
@@ -1463,7 +1468,7 @@ window.__dtoBeforeSwap = function () { if (isDirty) saveState(true); };
   }
   function pdraw() {
     px.clearRect(0, 0, pw, ph);
-    px.fillStyle = 'rgba(140,168,196,0.55)';
+    px.fillStyle = 'rgba(255,255,255,0.8)';
     for (const f of pflakes) { px.beginPath(); px.arc(f.x, f.y, f.r, 0, Math.PI * 2); px.fill(); }
   }
   function pstep() {
