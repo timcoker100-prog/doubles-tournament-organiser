@@ -9,7 +9,7 @@
    (format YYYYMMDDnn, e.g. 2026120402 for a second release on 4 Dec 2026).
    Copies people have saved will pick up the new version next time they
    open the file while online, and keep working offline in between. */
-var DTO_VERSION = 2026120602;
+var DTO_VERSION = 2026120603;
 var DTO_LIVE_URL = 'https://tournament.naptonpadel.org/';
 var DTO_CACHE_KEY = 'dto_latest_version_html';
 window.__DTO_SWAPPING = false;
@@ -501,13 +501,52 @@ window.__DTO_SWAPPING = false;
   body.xmas .stat .value { color: #1F6B3E; }
   body.xmas thead tr, body.xmas .standings-wrap th { background: #17402C; }
   body.xmas .position-badge.rank-1::before { content: "\2605 "; }
+
+  /* ---- Start play / locked set-up ---- */
+  .btn-start { background: var(--accent); color: var(--green-dark); }
+  .btn-start:active { background: #C3CE38; }
+  .play-badge { display: none; align-items: center; gap: 6px; background: #E6F2EA; color: var(--green); border: 2px solid var(--green); font-weight: 700; font-size: 13px; padding: 9px 12px; border-radius: 6px; }
+  body.playing .play-badge { display: inline-flex; }
+  body.playing #startPlay { display: none; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .stepper input:disabled { color: var(--muted); background: #ECEAE2; }
+  input.score-input:disabled { background: #F1EFE8; border-style: dashed; cursor: not-allowed; }
+  .play-note { background: #FFF8D6; border: 1px solid #E8D27A; color: #5A4A00; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 14px; }
+  body.playing .play-note { display: none; }
+  .print-only { display: none; }
+
+  @media print {
+    @page { margin: 12mm; }
+    body { background: #fff; }
+    .top-actions, .help-box, .header, .controls, .stats, .matchup-box, .note, .play-note,
+    #infoPop, #snow, .save-status { display: none !important; }
+    body:not(.has-scores) .standings-title, body:not(.has-scores) #standings { display: none !important; }
+    .standings-title { margin-top: 18px; color: #000 !important; break-after: avoid; }
+    .standings-wrap { border: 1px solid #999 !important; } .standings-wrap th { background: #e6e6e6 !important; color: #000 !important; }
+    .print-only { display: block !important; }
+    .print-title { font-size: 20px; font-weight: 700; margin: 0 0 4px; color: #000; }
+    .print-sub { font-size: 12px; color: #444; margin: 0 0 12px; }
+    .body { padding: 0 !important; max-width: none !important; }
+    .table-wrap { background: #fff !important; border: 1px solid #999 !important; border-radius: 0 !important; overflow: visible !important; }
+    .table-wrap table { display: table !important; } .table-wrap thead { display: table-header-group !important; }
+    .table-wrap tbody { display: table-row-group !important; } .table-wrap tr { display: table-row !important; border: 0 !important; margin: 0 !important; }
+    .table-wrap td { display: table-cell !important; width: auto !important; }
+    thead tr, body.xmas thead tr { background: #e6e6e6 !important; color: #000 !important; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    td { border-top: 1px solid #ccc; }
+    .court-label { display: none !important; }
+    .round-cell strong::before { content: none !important; }
+    input.score-input, input.score-input:disabled { border: 1px solid #333 !important; border-style: solid !important; background: #fff !important; color: #000 !important; width: 44px !important; min-height: 0 !important; font-size: 13px !important; }
+    input.score-input::placeholder { color: transparent; }
+    .resting::before { content: none !important; }
+  }
 </style>
 </head>
 <body>
 
 <div class="top-actions">
-  <button id="downloadTool" class="btn-secondary">⬇ Save a copy to share (.html)</button>
-  <div class="hint top-actions-hint">Save this as a single file you can send to anyone — they just open it in any web browser (phone or computer). No install, no sign-up, works offline.</div>
+  <button id="downloadTool" class="btn-secondary">⬇ Save a blank copy to share (.html)</button>
+  <div class="hint top-actions-hint">Downloads a <strong>fresh, empty copy of the tool</strong> as a single file. Your names, pairings and scores are <strong>not</strong> included. Send it to anyone and they just open it in any web browser (phone or computer). No install, no sign-up, works offline.</div>
 </div>
 
 <div class="help-box">
@@ -520,6 +559,7 @@ window.__DTO_SWAPPING = false;
         <li>Choose the <strong>number of players</strong>, <strong>rounds</strong> and <strong>courts</strong> (1 to 6) using the + and − buttons, or type a number directly.</li>
         <li>Type your players' names into the <strong>Player names</strong> box, one name per line. The box holds exactly as many names as the number of players — increase the number first if you need more. Tap a default name such as "Player 3" and it is selected, so you can type straight over it; press Enter (or Return) to jump to the next name. <strong>Clear names</strong> empties the box in one go. Any line left blank shows as "Player N".</li>
         <li>Not happy with the pairings? Press <strong>Reshuffle</strong> for a fresh arrangement.</li>
+        <li>When you are ready, press <strong>&#9654; Start play</strong>. This locks the pairings: Reshuffle and the players, rounds and courts settings are switched off so nobody can change the draw by accident. Names can still be corrected.</li>
       </ol>
 
       <h3>Reading the schedule</h3>
@@ -541,6 +581,7 @@ window.__DTO_SWAPPING = false;
 
       <h3>Scoring</h3>
       <ul>
+        <li>Scores can only be entered after <strong>&#9654; Start play</strong> has been pressed.</li>
         <li>Enter the points each team won in the two small boxes under each match. Every player on a team gets those points added to their own total.</li>
         <li>The <strong>Standings</strong> table at the bottom updates as you go. The top 6 are highlighted and labelled 1st to 6th. Players on equal points share a position.</li>
         <li><strong>Played</strong> counts only matches that have a score entered.</li>
@@ -550,14 +591,22 @@ window.__DTO_SWAPPING = false;
       <ul>
         <li><strong>Save results</strong> stores your schedule, names and scores on this device, so they are still here if you close the page and come back. Nothing is sent anywhere, so other people cannot see your tournament.</li>
         <li>Changes are also <strong>saved automatically</strong> after 1 minute without any activity, and when you leave or close the page.</li>
-        <li><strong>Reset scores</strong> (in the green band at the top) clears all scores but keeps the same pairings. It asks you to confirm first.</li>
-        <li>Changing the number of players, rounds or courts, or pressing Reshuffle, creates a new schedule and clears any scores. Set these up before the tournament starts.</li>
+        <li><strong>Reset scores</strong> (in the green band at the top) clears all scores and unlocks the set-up, so you can reshuffle or change players, rounds or courts again. The pairings stay the same until you do. It asks you to confirm first.</li>
+        <li>Changing the number of players, rounds or courts, or pressing Reshuffle, creates a new schedule. These are only available before play starts.</li>
         <li>Editing names just relabels the schedule: the pairings and any scores stay as they are, so you can fix a spelling mid-tournament.</li>
+      </ul>
+
+      <h3>Printing the draw</h3>
+      <ul>
+        <li>Press <strong>&#128424; Print</strong> at any time to print the round-by-round draw: who plays on each court and who is resting, with a box for each score.</li>
+        <li>Before play starts it prints a blank draw for writing scores on. Once scores have been entered they are printed too, followed by the <strong>Standings</strong>.</li>
       </ul>
 
       <h3>Sharing this tool</h3>
       <ul>
-        <li>Press <strong>Save a copy to share</strong> to download a blank copy as a single file. Send it to anyone and they can open it in any web browser, on a phone or computer, with no install or sign-up. Each person's tournament stays separate.</li>
+        <li>Press <strong>Save a blank copy to share</strong> to download a <strong>fresh, empty copy of the tool</strong> as a single file. It does <strong>not</strong> include your names, pairings or scores &mdash; the person you send it to starts their own tournament from scratch.</li>
+        <li>Send the file to anyone and they can open it in any web browser, on a phone or computer, with no install or sign-up. Each person's tournament stays separate.</li>
+        <li>To show someone your own draw, use <strong>Print</strong> instead (or print to PDF and send that).</li>
         <li>A saved copy works offline. Whenever it is opened with an internet connection, it quietly checks for a newer version of the tool and keeps it on the device; the newer version is then used every time after that, even offline. Saved results are kept.</li>
       </ul>
     </div>
@@ -607,7 +656,10 @@ window.__DTO_SWAPPING = false;
       <div class="field" style="align-self:flex-end;">
         <div class="btn-row">
           <button id="reshuffle">Reshuffle<span class="info-btn" data-info="reshuffle" role="button" tabindex="0" aria-label="What does Reshuffle do?">i</span></button>
+          <button id="startPlay" class="btn-start">&#9654; Start play<span class="info-btn" data-info="start" role="button" tabindex="0" aria-label="What does Start play do?">i</span></button>
+          <span class="play-badge">&#9679; Play in progress &mdash; pairings locked</span>
           <button id="saveResults" class="btn-secondary">Save results<span class="info-btn" data-info="save" role="button" tabindex="0" aria-label="What does Save results do?">i</span></button>
+          <button id="printDraw" class="btn-secondary">&#128424; Print<span class="info-btn" data-info="print" role="button" tabindex="0" aria-label="What does Print do?">i</span></button>
         </div>
       </div>
     </div>
@@ -730,6 +782,19 @@ const STORAGE_KEY = 'doubles_tournament_organiser_v1';
 let currentResult = null;
 let currentNames = [];
 let matchResults = {}; // key: `${roundIndex}-${courtIndex}` -> "1" | "2" | ""
+let playStarted = false; // once true, pairings are locked and scores can be entered
+
+function anyScores() {
+  return Object.values(matchResults).some(m => m && ((m.team1 !== undefined && m.team1 !== '') || (m.team2 !== undefined && m.team2 !== '')));
+}
+
+function applyPlayState() {
+  document.body.classList.toggle('playing', playStarted);
+  ['reshuffle', 'playerCount', 'rounds', 'courts'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = playStarted; });
+  document.querySelectorAll('.step-btn').forEach(b => { b.disabled = playStarted; });
+  const sp = document.getElementById('startPlay'); if (sp) sp.disabled = !currentResult;
+  document.querySelectorAll('input.score-input').forEach(i => { i.disabled = !playStarted; });
+}
 
 // One name per player. A blank line keeps its place and shows as "Player N".
 function getNames() {
@@ -741,6 +806,7 @@ function getNames() {
 }
 
 function generateAndRenderNew() {
+  if (playStarted) return; // the draw is locked once play has started
   const names = getNames();
   const n = names.length;
   const rounds = Math.max(1, parseInt(document.getElementById('rounds').value, 10) || 1);
@@ -810,6 +876,8 @@ function renderScheduleUI(result, names) {
     html += '</div>';
   }
 
+  html += '<div class="play-note">Check the pairings, then press <strong>&#9654; Start play</strong> at the top to lock them and start entering scores.</div>';
+  html += '<div class="print-only"><div class="print-title">Doubles tournament draw</div><div class="print-sub">' + names.length + ' players &middot; ' + result.scheduleRounds.length + ' rounds &middot; ' + result.courtsUsed + ' court' + (result.courtsUsed === 1 ? '' : 's') + ' &middot; printed ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div></div>';
   html += '<div class="table-wrap"><table><thead><tr><th>Round</th>';
   for (let c = 1; c <= result.courtsUsed; c++) html += '<th>Court ' + c + '</th>';
   html += '<th>Resting</th></tr></thead><tbody>';
@@ -845,9 +913,11 @@ function renderScheduleUI(result, names) {
 
   output.innerHTML = html;
   renderStandings();
+  applyPlayState();
 }
 
 function renderStandings() {
+  document.body.classList.toggle('has-scores', anyScores());
   const el = document.getElementById('standings');
   if (!el || !currentResult) return;
 
@@ -964,9 +1034,11 @@ function statHtml(label, value, good, infoKey) {
 
 // ---- Info pop-ups ----
 const INFO_TEXT = {
-  reshuffle: ['Reshuffle', 'Builds a fresh set of pairings for the same players, rounds and courts. Any scores already entered are cleared, so use it before play starts.'],
+  reshuffle: ['Reshuffle', 'Builds a fresh set of pairings for the same players, rounds and courts. Only available before play starts.'],
+  start: ['Start play', 'Locks the pairings and lets you enter scores. After this, Reshuffle and the players, rounds and courts settings are switched off. To unlock them again, use Reset scores, which clears all scores.'],
+  print: ['Print', 'Prints the round-by-round draw at any time: courts, partners, opponents and who is resting, with a box for each score. Once scores are entered, they and the standings are printed too.'],
   save: ['Save results', 'Stores the schedule, names and scores on this device so they are still here when you come back. It also saves automatically after 1 minute with no activity. Nothing is sent anywhere.'],
-  reset: ['Reset scores', 'Clears every score but keeps the same pairings. You will be asked to confirm first, and it cannot be undone.'],
+  reset: ['Reset scores', 'Clears every score and unlocks the set-up so you can reshuffle or change players, rounds or courts again. You will be asked to confirm first, and it cannot be undone.'],
   partners: ['Repeat partnerships', 'How many times two players end up on the same team more than once. Each extra time counts as 1. Zero means everyone has a different partner every round.'],
   opponents: ['Repeat opponent pairs', 'How many times two players face each other across the net after the first time, whoever their partners are. With many rounds and few players this cannot be zero — 12 players over 12 rounds on 2 courts has a minimum of 30.'],
   rest: ['Rest-count spread', 'The gap between the player who rests most and the player who rests least. Zero means everyone rests the same number of rounds; 1 is the best possible when rest cannot be split exactly evenly.'],
@@ -1158,6 +1230,14 @@ document.getElementById('clearNames').addEventListener('click', () => {
   namesBox.setSelectionRange(0, 0);
 });
 document.getElementById('reshuffle').addEventListener('click', generateAndRenderNew);
+document.getElementById('startPlay').addEventListener('click', () => {
+  if (!currentResult || playStarted) return;
+  playStarted = true;
+  applyPlayState();
+  markDirty();
+  showStatus('Play started. Pairings are locked and scores can be entered.');
+});
+document.getElementById('printDraw').addEventListener('click', () => { window.print(); });
 
 document.querySelectorAll('.step-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -1235,7 +1315,8 @@ function saveState(isAuto) {
     partnerRepeats: currentResult.partnerRepeats,
     oppRepeats: currentResult.oppRepeats,
     sitSpread: currentResult.sitSpread,
-    matchResults: matchResults
+    matchResults: matchResults,
+    playStarted: playStarted
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -1277,14 +1358,16 @@ document.getElementById('downloadTool').addEventListener('click', () => {
 });
 
 document.getElementById('resetAll').addEventListener('click', () => {
-  if (!confirm('Clear all scores? The pairings will stay the same. This cannot be undone.')) return;
+  if (!confirm('Clear all scores and unlock the set-up? The pairings stay the same until you reshuffle. This cannot be undone.')) return;
   matchResults = {};
+  playStarted = false;
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   if (currentResult) {
     renderScheduleUI(currentResult, currentNames);
     markDirty();
   }
-  showStatus('Scores cleared.');
+  applyPlayState();
+  showStatus('Scores cleared. Set-up unlocked.');
 });
 
 const saved = loadState();
@@ -1294,6 +1377,7 @@ if (saved && saved.names && saved.schedule) {
   document.getElementById('courts').value = saved.courtsAvailable || saved.courtsUsed || 2;
   document.getElementById('names').value = saved.names.join('\n');
   matchResults = saved.matchResults || {};
+  playStarted = (typeof saved.playStarted === 'boolean') ? saved.playStarted : anyScores();
   const restoredResult = {
     scheduleRounds: saved.schedule,
     courtsUsed: saved.courtsUsed,
