@@ -9,7 +9,7 @@
    (format YYYYMMDDnn, e.g. 2026120402 for a second release on 4 Dec 2026).
    Copies people have saved will pick up the new version next time they
    open the file while online, and keep working offline in between. */
-var DTO_VERSION = 2026120603;
+var DTO_VERSION = 2026120605;
 var DTO_LIVE_URL = 'https://tournament.naptonpadel.org/';
 var DTO_CACHE_KEY = 'dto_latest_version_html';
 window.__DTO_SWAPPING = false;
@@ -492,6 +492,11 @@ window.__DTO_SWAPPING = false;
   #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }
   .xmas-greeting { display: none; }
   body.xmas #snow { display: block; }
+  #snowPage { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }
+  body.xmas #snowPage { display: block; }
+  .top-actions, .help-box, .header, .controls, .body { position: relative; z-index: 1; }
+  .controls { z-index: 2; }
+  @media print { #snowPage { display: none !important; } }
   body.xmas .header { background: linear-gradient(180deg, #17402C 0%, #1F3A2E 100%); border-bottom: 5px solid #B3262E; }
   body.xmas .header .bar { width: 120px; height: 6px; background: repeating-linear-gradient(135deg, #C8343C 0 10px, #FFFFFF 10px 20px); border-radius: 3px; }
   body.xmas .xmas-greeting { display: inline-block; margin-top: 12px; background: #B3262E; color: #FFF6E0; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 16px; box-shadow: 0 0 0 2px #E8C15A inset; }
@@ -544,6 +549,7 @@ window.__DTO_SWAPPING = false;
 </head>
 <body>
 
+<canvas id="snowPage" aria-hidden="true"></canvas>
 <div class="top-actions">
   <button id="downloadTool" class="btn-secondary">⬇ Save a blank copy to share (.html)</button>
   <div class="hint top-actions-hint">Downloads a <strong>fresh, empty copy of the tool</strong> as a single file. Your names, pairings and scores are <strong>not</strong> included. Send it to anyone and they just open it in any web browser (phone or computer). No install, no sign-up, works offline.</div>
@@ -553,7 +559,7 @@ window.__DTO_SWAPPING = false;
   <details>
     <summary>How to use this tool</summary>
     <div class="help-content">
-      <p class="video-link"><a href="https://youtu.be/MBIdsvKdmZs" target="_blank" rel="noopener">&#9654; Watch the 2-minute how-to video</a> (opens YouTube)</p>
+      <p class="video-link"><a href="https://youtu.be/cmc7zPUO6F8" target="_blank" rel="noopener">&#9654; Watch the 2-minute how-to video</a> (opens YouTube)</p>
       <h3>Setting up</h3>
       <ol>
         <li>Choose the <strong>number of players</strong>, <strong>rounds</strong> and <strong>courts</strong> (1 to 6) using the + and − buttons, or type a number directly.</li>
@@ -1438,6 +1444,38 @@ window.__dtoBeforeSwap = function () { if (isDirty) saveState(true); };
   }
   size(); window.addEventListener('resize', size);
   if (still) draw(); else requestAnimationFrame(step);
+
+  // Whole-page snow behind the content: shows down the sides and in the gaps between boxes
+  const pc = document.getElementById('snowPage');
+  if (!pc) return;
+  const px = pc.getContext('2d');
+  let pw = 0, ph = 0, pflakes = [];
+  function psize() {
+    const dpr = window.devicePixelRatio || 1;
+    pw = window.innerWidth; ph = window.innerHeight;
+    pc.width = pw * dpr; pc.height = ph * dpr;
+    px.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round(Math.min(140, (pw * ph) / 9000));
+    pflakes = Array.from({ length: count }, () => ({
+      x: Math.random() * pw, y: Math.random() * ph, r: 1.2 + Math.random() * 2.6,
+      s: 0.35 + Math.random() * 0.8, d: Math.random() * Math.PI * 2
+    }));
+  }
+  function pdraw() {
+    px.clearRect(0, 0, pw, ph);
+    px.fillStyle = 'rgba(140,168,196,0.55)';
+    for (const f of pflakes) { px.beginPath(); px.arc(f.x, f.y, f.r, 0, Math.PI * 2); px.fill(); }
+  }
+  function pstep() {
+    for (const f of pflakes) {
+      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
+      if (f.y > ph + 4) { f.y = -4; f.x = Math.random() * pw; }
+    }
+    pdraw();
+    requestAnimationFrame(pstep);
+  }
+  psize(); window.addEventListener('resize', psize);
+  if (still) pdraw(); else requestAnimationFrame(pstep);
 })();
 })();
 </script></body></html>
