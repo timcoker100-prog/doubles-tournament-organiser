@@ -9,7 +9,7 @@
    (format YYYYMMDDnn, e.g. 2026120402 for a second release on 4 Dec 2026).
    Copies people have saved will pick up the new version next time they
    open the file while online, and keep working offline in between. */
-var DTO_VERSION = 2026120402;
+var DTO_VERSION = 2026120601;
 var DTO_LIVE_URL = 'https://tournament.naptonpadel.org/';
 var DTO_CACHE_KEY = 'dto_latest_version_html';
 window.__DTO_SWAPPING = false;
@@ -280,6 +280,8 @@ window.__DTO_SWAPPING = false;
   .help-box summary::before { content: "\25B8  "; }
   .help-box details[open] summary::before { content: "\25BE  "; }
   .help-content { font-size: 13px; line-height: 1.6; color: #2A3A33; padding: 0 0 14px; }
+  .help-content .video-link { margin: 0 0 6px; font-size: 14px; }
+  .help-content .video-link a { display: inline-block; background: var(--green); color: white; font-weight: 700; text-decoration: none; padding: 8px 14px; border-radius: 6px; margin-right: 6px; }
   .help-content h3 { font-size: 13px; margin: 14px 0 4px; color: var(--green); }
   .help-content ol, .help-content ul { margin: 4px 0 4px 18px; padding: 0; }
   .help-content li { margin-bottom: 4px; }
@@ -495,6 +497,7 @@ window.__DTO_SWAPPING = false;
   <details>
     <summary>How to use this tool</summary>
     <div class="help-content">
+      <p class="video-link"><a href="https://youtu.be/ns-PC1H3xkU" target="_blank" rel="noopener">&#9654; Watch the 2-minute how-to video</a> (opens YouTube)</p>
       <h3>Setting up</h3>
       <ol>
         <li>Choose the <strong>number of players</strong>, <strong>rounds</strong> and <strong>courts</strong> (1 to 6) using the + and − buttons, or type a number directly.</li>
