@@ -9,7 +9,7 @@
    (format YYYYMMDDnn, e.g. 2026120402 for a second release on 4 Dec 2026).
    Copies people have saved will pick up the new version next time they
    open the file while online, and keep working offline in between. */
-var DTO_VERSION = 2026120606;
+var DTO_VERSION = 2026120607;
 var DTO_LIVE_URL = 'https://tournament.naptonpadel.org/';
 var DTO_CACHE_KEY = 'dto_latest_version_html';
 window.__DTO_SWAPPING = false;
@@ -485,31 +485,34 @@ window.__DTO_SWAPPING = false;
   #infoPop.show { display: block; }
   #infoPop strong { display: block; color: var(--accent); margin-bottom: 3px; }
 
-  /* ---- Christmas theme (switched on by date, see script at the end) ---- */
+  /* ---- Seasonal looks (switched on by date, see script at the end) ---- */
   .header { position: relative; overflow: hidden; }
   .header .inner { position: relative; z-index: 1; }
-  .controls { position: relative; z-index: 2; }
-  #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }
-  .xmas-greeting { display: none; }
-  body.xmas #snow { display: block; }
-  #snowPage { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }
-  body.xmas #snowPage { display: block; }
-  body.xmas { background: #1F3A2E; }
-  body.xmas .top-actions-hint, body.xmas .note { color: #C7D6CC; }
-  body.xmas .top-actions-hint strong { color: #FFFFFF; }
-  body.xmas .standings-title { color: #FFFFFF; }
-  body.xmas .controls .card { box-shadow: 0 0 0 3px #B3262E, 0 6px 18px rgba(0,0,0,.25); }
   .top-actions, .help-box, .header, .controls, .body { position: relative; z-index: 1; }
   .controls { z-index: 2; }
+  #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }
+  #snowPage { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }
+  body.seasonal #snow, body.seasonal #snowPage { display: block; }
   @media print { #snowPage { display: none !important; } }
-  body.xmas .header { background: linear-gradient(180deg, #17402C 0%, #1F3A2E 100%); border-bottom: 5px solid #B3262E; }
-  body.xmas .header .bar { width: 120px; height: 6px; background: repeating-linear-gradient(135deg, #C8343C 0 10px, #FFFFFF 10px 20px); border-radius: 3px; }
-  body.xmas .xmas-greeting { display: inline-block; margin-top: 12px; background: #B3262E; color: #FFF6E0; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 16px; box-shadow: 0 0 0 2px #E8C15A inset; }
-  body.xmas h1 .xmas-tree { display: inline; }
+  .xmas-greeting { display: none; }
   .xmas-tree { display: none; margin-left: 6px; }
-  body.xmas .header .btn-reset-top { border-color: #E8C15A; color: #FFF1C9; }
+  body.xmas   { --s-bg: #1F3A2E; --s-bg2: #17402C; --s-trim: #B3262E; --s-edge: #E8C15A; --s-badge-text: #FFF6E0; }
+  body.winter { --s-bg: #1D3557; --s-bg2: #152844; --s-trim: #7FB2E0; --s-edge: #FFFFFF; --s-badge-text: #0E2136; }
+  body.spring { --s-bg: #2C5A34; --s-bg2: #234A2A; --s-trim: #F2C230; --s-edge: #FFFFFF; --s-badge-text: #3A2A00; }
+  body.seasonal { background: var(--s-bg); }
+  body.seasonal .header { background: linear-gradient(180deg, var(--s-bg2) 0%, var(--s-bg) 100%); border-bottom: 5px solid var(--s-trim); }
+  body.seasonal .top-actions-hint, body.seasonal .note { color: #D5E0DA; }
+  body.seasonal .top-actions-hint strong { color: #FFFFFF; }
+  body.seasonal .standings-title { color: #FFFFFF; }
+  body.seasonal .controls .card { box-shadow: 0 0 0 3px var(--s-trim), 0 6px 18px rgba(0,0,0,.25); }
+  body.seasonal .xmas-greeting { display: inline-block; margin-top: 12px; background: var(--s-trim); color: var(--s-badge-text); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 16px; box-shadow: 0 0 0 2px var(--s-edge) inset; }
+  body.seasonal h1 .xmas-tree { display: inline; }
+  body.seasonal .header .btn-reset-top { border-color: var(--s-edge); color: #FFFFFF; }
+  body.seasonal thead tr, body.seasonal .standings-wrap th { background: var(--s-bg2); }
+  body.xmas .header .bar   { width: 120px; height: 6px; background: repeating-linear-gradient(135deg, #C8343C 0 10px, #FFFFFF 10px 20px); border-radius: 3px; }
+  body.winter .header .bar { width: 120px; height: 6px; background: repeating-linear-gradient(135deg, #7FB2E0 0 10px, #FFFFFF 10px 20px); border-radius: 3px; }
+  body.spring .header .bar { width: 120px; height: 6px; background: repeating-linear-gradient(135deg, #F2C230 0 10px, #FFFFFF 10px 20px); border-radius: 3px; }
   body.xmas .stat .value { color: #1F6B3E; }
-  body.xmas thead tr, body.xmas .standings-wrap th { background: #17402C; }
   body.xmas .position-badge.rank-1::before { content: "\2605 "; }
 
   /* ---- Start play / locked set-up ---- */
@@ -541,7 +544,7 @@ window.__DTO_SWAPPING = false;
     .table-wrap table { display: table !important; } .table-wrap thead { display: table-header-group !important; }
     .table-wrap tbody { display: table-row-group !important; } .table-wrap tr { display: table-row !important; border: 0 !important; margin: 0 !important; }
     .table-wrap td { display: table-cell !important; width: auto !important; }
-    thead tr, body.xmas thead tr { background: #e6e6e6 !important; color: #000 !important; }
+    thead tr, body.seasonal thead tr, body.seasonal .standings-wrap th { background: #e6e6e6 !important; color: #000 !important; }
     tr { break-inside: avoid; page-break-inside: avoid; }
     td { border-top: 1px solid #ccc; }
     .court-label { display: none !important; }
@@ -1408,79 +1411,187 @@ if (saved && saved.names && saved.schedule) {
 // Called by the updater just before switching to a newer version
 window.__dtoBeforeSwap = function () { if (isDirty) saveState(true); };
 
-// ---- Christmas theme: on from 6 Dec 2026 until the end of 12 Dec 2026 (add ?xmas=1 to preview) ----
+// ---- Seasonal looks, switched on by date every year ----
+//   Christmas:              6 Dec – 14 Jan  (snow, tree, red and gold)
+//   Winter (snowmen):      15 Jan – 14 Feb  (big snowballs, snowmen, icy blue)
+//   Spring (daffodils):    15 Feb – 30 Apr  (daffodils, bees, butterflies)
+//   Rest of the year:      normal look
+// Preview any look by adding ?theme=xmas, ?theme=winter, ?theme=spring or ?theme=none to the address.
 (function () {
-  const now = new Date();
-  const start = new Date(2026, 11, 6);   // months count from 0, so 11 = December
-  const end = new Date(2026, 11, 13);    // switches off at midnight starting 13 Dec
-  const forced = /[?&]xmas=1/.test(location.search);
-  if (!forced && !(now >= start && now < end)) return;
-  document.body.classList.add('xmas');
+  const q = location.search;
+  const forcedMatch = /[?&]theme=(xmas|winter|spring|none)\b/.exec(q);
+  const forced = forcedMatch ? forcedMatch[1] : (/[?&]xmas=1\b/.test(q) ? 'xmas' : null);
+  function themeFor(d) {
+    const md = (d.getMonth() + 1) * 100 + d.getDate();   // e.g. 14 Jan -> 114, 6 Dec -> 1206
+    if (md >= 1206 || md <= 114) return 'xmas';
+    if (md >= 115 && md <= 214) return 'winter';
+    if (md >= 215 && md <= 430) return 'spring';
+    return null;
+  }
+  const theme = forced === 'none' ? null : (forced || themeFor(new Date()));
+  if (!theme) return;
+  document.body.classList.add('seasonal', theme);
 
-  const canvas = document.getElementById('snow');
-  const header = document.querySelector('.header');
-  if (!canvas || !header) return;
-  const ctx = canvas.getContext('2d');
+  const LOOK = {
+    xmas:   { emoji: '\u{1F384}', greet: '❄ Season’s greetings from Napton Tennis Club' },
+    winter: { emoji: '⛄',    greet: '☃ Winter greetings from Napton Tennis Club' },
+    spring: { emoji: '\u{1F33C}', greet: '\u{1F33C} Spring greetings from Napton Tennis Club' }
+  }[theme];
+  const tree = document.querySelector('.xmas-tree'); if (tree) tree.textContent = LOOK.emoji;
+  const greet = document.querySelector('.xmas-greeting'); if (greet) greet.textContent = LOOK.greet;
+
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w = 0, h = 0, flakes = [];
-  function size() {
-    const dpr = window.devicePixelRatio || 1;
-    w = header.clientWidth; h = header.clientHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(70, w / 12));
-    flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.4,
-      s: 0.3 + Math.random() * 0.7, d: Math.random() * Math.PI * 2
-    }));
-  }
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); }
-  }
-  function step() {
-    for (const f of flakes) {
-      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.35;
-      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-    }
-    draw();
-    requestAnimationFrame(step);
-  }
-  size(); window.addEventListener('resize', size);
-  if (still) draw(); else requestAnimationFrame(step);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const TAU = Math.PI * 2;
 
-  // Whole-page snow behind the content: shows down the sides and in the gaps between boxes
-  const pc = document.getElementById('snowPage');
-  if (!pc) return;
-  const px = pc.getContext('2d');
-  let pw = 0, ph = 0, pflakes = [];
-  function psize() {
-    const dpr = window.devicePixelRatio || 1;
-    pw = window.innerWidth; ph = window.innerHeight;
-    pc.width = pw * dpr; pc.height = ph * dpr;
-    px.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(140, (pw * ph) / 9000));
-    pflakes = Array.from({ length: count }, () => ({
-      x: Math.random() * pw, y: Math.random() * ph, r: 1.2 + Math.random() * 2.6,
-      s: 0.35 + Math.random() * 0.8, d: Math.random() * Math.PI * 2
-    }));
+  // ---------- drawing helpers ----------
+  function flake(c, f, alpha) {
+    c.fillStyle = 'rgba(255,255,255,' + alpha + ')';
+    c.beginPath(); c.arc(f.x, f.y, f.r, 0, TAU); c.fill();
   }
-  function pdraw() {
-    px.clearRect(0, 0, pw, ph);
-    px.fillStyle = 'rgba(255,255,255,0.8)';
-    for (const f of pflakes) { px.beginPath(); px.arc(f.x, f.y, f.r, 0, Math.PI * 2); px.fill(); }
+  function snowball(c, f) {
+    const g = c.createRadialGradient(f.x - f.r * 0.35, f.y - f.r * 0.35, f.r * 0.1, f.x, f.y, f.r);
+    g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#C9DAEC');
+    c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, f.r, 0, TAU); c.fill();
   }
-  function pstep() {
-    for (const f of pflakes) {
-      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
-      if (f.y > ph + 4) { f.y = -4; f.x = Math.random() * pw; }
+  function snowman(c, x, base, s) {
+    const r1 = s * 0.30, r2 = s * 0.22, r3 = s * 0.15;
+    const y1 = base - r1, y2 = y1 - r1 - r2 * 0.8, y3 = y2 - r2 - r3 * 0.8;
+    c.lineCap = 'round';
+    c.strokeStyle = '#6B4A2B'; c.lineWidth = Math.max(2, s * 0.025);       // stick arms
+    c.beginPath(); c.moveTo(x - r2 * 0.8, y2); c.lineTo(x - r2 * 2.0, y2 - r2 * 0.9); c.stroke();
+    c.beginPath(); c.moveTo(x + r2 * 0.8, y2); c.lineTo(x + r2 * 2.0, y2 - r2 * 0.7); c.stroke();
+    for (const [cy, r] of [[y1, r1], [y2, r2], [y3, r3]]) {
+      const g = c.createRadialGradient(x - r * 0.3, cy - r * 0.3, r * 0.1, x, cy, r);
+      g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#D3E2F0');
+      c.fillStyle = g; c.beginPath(); c.arc(x, cy, r, 0, TAU); c.fill();
     }
-    pdraw();
-    requestAnimationFrame(pstep);
+    c.fillStyle = '#C8343C';                                                // scarf
+    c.fillRect(x - r3 * 1.05, y3 + r3 * 0.7, r3 * 2.1, r3 * 0.35);
+    c.fillRect(x + r3 * 0.3, y3 + r3 * 0.8, r3 * 0.35, r3 * 1.0);
+    c.fillStyle = '#1A1A1A';                                                // hat
+    c.fillRect(x - r3 * 1.1, y3 - r3 * 0.85, r3 * 2.2, r3 * 0.22);
+    c.fillRect(x - r3 * 0.7, y3 - r3 * 1.75, r3 * 1.4, r3 * 0.95);
+    for (const ex of [-0.38, 0.38]) { c.beginPath(); c.arc(x + r3 * ex, y3 - r3 * 0.15, r3 * 0.11, 0, TAU); c.fill(); }
+    for (const by of [-0.45, 0, 0.45]) { c.beginPath(); c.arc(x, y2 + r2 * by, r2 * 0.09, 0, TAU); c.fill(); }
+    c.fillStyle = '#F08A24';                                                // carrot
+    c.beginPath(); c.moveTo(x, y3 + r3 * 0.05); c.lineTo(x + r3 * 0.9, y3 + r3 * 0.2); c.lineTo(x, y3 + r3 * 0.32); c.fill();
   }
-  psize(); window.addEventListener('resize', psize);
-  if (still) pdraw(); else requestAnimationFrame(pstep);
+  function daffodil(c, x, base, s, sway) {
+    const top = base - 46 * s, hx = x + sway * 4 * s;
+    c.strokeStyle = '#5E9A3E'; c.lineWidth = 3 * s; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x + sway * 2 * s, base - 25 * s, hx, top); c.stroke();
+    c.fillStyle = '#4E8A34';
+    c.beginPath(); c.ellipse(x - 6 * s, base - 14 * s, 3 * s, 16 * s, -0.35, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(x + 6 * s, base - 12 * s, 3 * s, 14 * s, 0.4, 0, TAU); c.fill();
+    c.fillStyle = '#F7D53B';
+    for (let i = 0; i < 6; i++) {
+      const a = i * TAU / 6 + 0.3;
+      c.beginPath(); c.ellipse(hx + Math.cos(a) * 7 * s, top + Math.sin(a) * 7 * s, 7 * s, 4 * s, a, 0, TAU); c.fill();
+    }
+    c.fillStyle = '#F39A1E'; c.beginPath(); c.arc(hx, top, 5 * s, 0, TAU); c.fill();
+    c.strokeStyle = '#D9780E'; c.lineWidth = 1.4 * s; c.beginPath(); c.arc(hx, top, 4.2 * s, 0, TAU); c.stroke();
+  }
+  function bee(c, b, t) {
+    const s = b.s, flap = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.9 + b.ph));
+    c.save(); c.translate(b.x, b.y); c.scale(b.vx < 0 ? -1 : 1, 1);
+    c.fillStyle = 'rgba(255,255,255,0.75)';
+    c.beginPath(); c.ellipse(-1 * s, -5 * s, 3.2 * s, 4.5 * s * flap, -0.3, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(2 * s, -5 * s, 3 * s, 4.2 * s * flap, 0.3, 0, TAU); c.fill();
+    c.fillStyle = '#F2C230'; c.beginPath(); c.ellipse(0, 0, 7 * s, 4.6 * s, 0, 0, TAU); c.fill();
+    c.strokeStyle = '#1A1A1A'; c.lineWidth = 1.8 * s;
+    for (const sx of [-2.2, 1.2]) { c.beginPath(); c.moveTo(sx * s, -4.2 * s); c.lineTo(sx * s, 4.2 * s); c.stroke(); }
+    c.fillStyle = '#1A1A1A'; c.beginPath(); c.arc(7 * s, 0, 2.6 * s, 0, TAU); c.fill();
+    c.restore();
+  }
+  function butterfly(c, b, t) {
+    const s = b.s, f = 0.25 + 0.75 * Math.abs(Math.sin(t * 0.35 + b.ph));
+    c.save(); c.translate(b.x, b.y); c.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 2);
+    c.fillStyle = b.col;
+    c.beginPath(); c.ellipse(-6 * s * f, -3 * s, 7 * s * f, 6 * s, -0.4, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(6 * s * f, -3 * s, 7 * s * f, 6 * s, 0.4, 0, TAU); c.fill();
+    c.fillStyle = b.col2;
+    c.beginPath(); c.ellipse(-4.5 * s * f, 4 * s, 4.5 * s * f, 4 * s, 0.4, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(4.5 * s * f, 4 * s, 4.5 * s * f, 4 * s, -0.4, 0, TAU); c.fill();
+    c.strokeStyle = '#2A2A2A'; c.lineWidth = 1.6 * s; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, -7 * s); c.lineTo(0, 7 * s); c.stroke();
+    c.restore();
+  }
+
+  // ---------- one animated layer (header, or the whole page behind the boxes) ----------
+  function layer(canvas, getSize, isPage) {
+    if (!canvas) return;
+    const c = canvas.getContext('2d');
+    let w = 0, h = 0, parts = [], flowers = [];
+    const BUTTERFLY = [['#F4A3C0', '#F7C6D8'], ['#9EC9F5', '#C9E1FA'], ['#FFB347', '#FFD59A'], ['#C7A6F2', '#E0CFF8']];
+    function size() {
+      const dpr = window.devicePixelRatio || 1;
+      const sz = getSize(); w = sz.w; h = sz.h;
+      canvas.width = w * dpr; canvas.height = h * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (theme === 'spring') {
+        const nb = isPage ? 6 : 0, nf = isPage ? 6 : 0;   // keep the heading text clear
+        parts = [];
+        for (let i = 0; i < nb; i++) parts.push({ k: 'bee', x: rnd(0, w), y: rnd(h * 0.1, h * 0.8), vx: rnd(-1.2, 1.2) || 1, vy: rnd(-0.4, 0.4), s: rnd(1.4, 1.9), ph: rnd(0, 6) });
+        for (let i = 0; i < nf; i++) { const col = BUTTERFLY[i % BUTTERFLY.length]; parts.push({ k: 'fly', x: rnd(0, w), y: rnd(h * 0.1, h * 0.8), vx: rnd(-0.8, 0.8) || 0.6, vy: rnd(-0.5, 0.5), s: rnd(1.6, 2.2), ph: rnd(0, 6), col: col[0], col2: col[1] }); }
+        flowers = [];
+        const gap = isPage ? 46 : 54;
+        for (let x = 14; x < w; x += gap + rnd(-8, 8)) flowers.push({ x, s: isPage ? rnd(0.9, 1.25) : rnd(0.55, 0.75), ph: rnd(0, 6) });
+      } else {
+        const big = theme === 'winter';
+        const area = isPage ? (w * h) / (big ? 22000 : 9000) : w / (big ? 30 : 12);
+        const count = Math.round(Math.min(big ? 70 : 140, area));
+        parts = Array.from({ length: count }, () => ({
+          x: rnd(0, w), y: rnd(0, h), r: big ? (isPage ? rnd(3, 8) : rnd(2, 5)) : rnd(1.2, isPage ? 3.8 : 3.4),
+          s: big ? rnd(0.5, 1.2) : rnd(0.3, 1.1), d: rnd(0, TAU)
+        }));
+      }
+    }
+    let t = 0;
+    function draw() {
+      c.clearRect(0, 0, w, h);
+      if (theme === 'spring') {
+        for (const f of flowers) daffodil(c, f.x, h + 2, f.s, Math.sin(t * 0.03 + f.ph));
+        for (const b of parts) (b.k === 'bee' ? bee : butterfly)(c, b, t);
+      } else {
+        for (const f of parts) (theme === 'winter' ? snowball(c, f) : flake(c, f, isPage ? 0.8 : 0.85));
+        if (theme === 'winter') {
+          const margin = (w - 940) / 2;                 // empty space either side of the content
+          if (margin > 70) {
+            const s = Math.min(margin * 0.9, isPage ? 170 : 110);
+            if (isPage) { snowman(c, margin / 2, h - 6, s); snowman(c, w - margin / 2, h - 6, s * 0.85); }
+            else snowman(c, w - margin / 2, h - 4, Math.min(s, h * 0.8));
+          }
+        }
+      }
+    }
+    function step() {
+      t += 1;
+      if (theme === 'spring') {
+        for (const b of parts) {
+          const turn = b.k === 'bee' ? 0.12 : 0.06;
+          const a = Math.atan2(b.vy, b.vx) + rnd(-turn, turn);
+          const sp = b.k === 'bee' ? 1.3 : 0.9;
+          b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp * 0.6;
+          b.x += b.vx; b.y += b.vy + (b.k === 'fly' ? Math.sin(t * 0.05 + b.ph) * 0.4 : 0);
+          if (b.x < -20) b.x = w + 20; if (b.x > w + 20) b.x = -20;
+          if (b.y < 10) b.vy = Math.abs(b.vy); if (b.y > h - (isPage ? 70 : 30)) b.vy = -Math.abs(b.vy);
+        }
+      } else {
+        for (const f of parts) {
+          f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
+          if (f.y > h + f.r + 2) { f.y = -f.r - 2; f.x = rnd(0, w); }
+        }
+      }
+      draw();
+      requestAnimationFrame(step);
+    }
+    size(); window.addEventListener('resize', size);
+    if (still) draw(); else requestAnimationFrame(step);
+  }
+
+  const header = document.querySelector('.header');
+  layer(document.getElementById('snow'), () => ({ w: header.clientWidth, h: header.clientHeight }), false);
+  layer(document.getElementById('snowPage'), () => ({ w: window.innerWidth, h: window.innerHeight }), true);
 })();
 })();
 </script></body></html>
